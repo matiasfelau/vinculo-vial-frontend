@@ -169,12 +169,6 @@ android {
             // Store: cuando exista un keystore real, reemplazar esta línea por un
             // signingConfigs.create("release") con las credenciales en GitHub Secrets.
             signingConfig = signingConfigs.getByName("debug")
-            // Play Console avisa si el bundle trae código nativo sin símbolos de depuración
-            // (las libs .so de las dependencias, p. ej. ML Kit y CameraX). SYMBOL_TABLE los
-            // agrega al .aab como BUNDLE-METADATA/com.android.tools.build.debugsymbols.
-            ndk {
-                debugSymbolLevel = "SYMBOL_TABLE"
-            }
         }
     }
 
