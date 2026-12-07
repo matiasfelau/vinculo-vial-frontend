@@ -50,13 +50,13 @@ fun buildConfigString(value: String): String =
 
 android {
     namespace = "ar.felaufernandezbottaro.vinculovial"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ar.felaufernandezbottaro.vinculovial"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 8
+        targetSdk = 36
+        versionCode = 9
         versionName = "0.10.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
