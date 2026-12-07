@@ -56,7 +56,7 @@ android {
         applicationId = "ar.felaufernandezbottaro.vinculovial"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
+        versionCode = 10
         versionName = "0.10.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -170,6 +170,18 @@ android {
             // signingConfigs.create("release") con las credenciales en GitHub Secrets.
             signingConfig = signingConfigs.getByName("debug")
         }
+        // Variante para la defensa de la tesis: release (minificado y firmado igual) más la galería
+        // como fuente de evidencia. No va a producción. Ver "Variante demo" en el README.
+        create("demo") {
+            initWith(getByName("release"))
+            // Las dependencias que no declaran un buildType `demo` se resuelven con su `release`.
+            matchingFallbacks += listOf("release")
+        }
+    }
+
+    // El Photo Picker de la galería, compartido por `debug` y `demo`. `release` no lo compila.
+    sourceSets {
+        listOf("debug", "demo").forEach { getByName(it).java.srcDir("src/gallery/java") }
     }
 
     buildFeatures {
@@ -217,20 +229,23 @@ val composeScreenTests: List<String> = fileTree("src/test/java") { include("**/*
     }
 
 /**
- * US-08: el manifiesto mergeado de release no puede traer permisos de lectura de medios (la
- * galería sólo existe en `debug`). `ReleaseNoGalleryTest` lo verifica leyendo el manifiesto que
- * AGP genera para release; esta ruta se le pasa como propiedad del sistema.
+ * US-08: el manifiesto mergeado de `release` y de `demo` no puede traer permisos de lectura de medios
+ * (el Photo Picker de `demo` no los necesita). `ReleaseNoGalleryTest` y `DemoGalleryTest` lo verifican
+ * leyendo el manifiesto que AGP genera para cada variante; la ruta se les pasa como propiedad del sistema.
  */
 androidComponents {
-    onVariants(selector().withBuildType("release")) { variant ->
-        val mergedManifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
-        tasks.withType<Test>().matching { it.name == "testReleaseUnitTest" }.configureEach {
-            inputs.file(mergedManifest)
-            doFirst { systemProperty("mergedManifestPath", mergedManifest.get().asFile.absolutePath) }
-            // Las pantallas se prueban con Robolectric y createComposeRule dentro de testDebugUnitTest:
-            // la ComponentActivity de prueba (ui-test-manifest) solo está en el manifiesto de debug.
-            // En release se corre el resto, más la guardia del manifiesto (src/testRelease).
-            filter { composeScreenTests.forEach { excludeTestsMatching("$it*") } }
+    listOf("release", "demo").forEach { buildType ->
+        onVariants(selector().withBuildType(buildType)) { variant ->
+            val mergedManifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
+            val testTask = "test${variant.name.replaceFirstChar { it.uppercase() }}UnitTest"
+            tasks.withType<Test>().matching { it.name == testTask }.configureEach {
+                inputs.file(mergedManifest)
+                doFirst { systemProperty("mergedManifestPath", mergedManifest.get().asFile.absolutePath) }
+                // Las pantallas se prueban con Robolectric y createComposeRule dentro de testDebugUnitTest:
+                // la ComponentActivity de prueba (ui-test-manifest) solo está en el manifiesto de debug.
+                // En release y demo se corre el resto, más la guardia propia (src/testRelease o src/testDemo).
+                filter { composeScreenTests.forEach { excludeTestsMatching("$it*") } }
+            }
         }
     }
 }

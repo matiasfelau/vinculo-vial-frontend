@@ -52,7 +52,7 @@ class DebugGalleryEvidenceTest {
     fun `en debug la fuente de galeria es la real y esta disponible`() {
         val source = GalleryEvidenceModule.provideGalleryEvidenceSource(dispatcher)
 
-        assertTrue(source is DebugGalleryEvidenceSource)
+        assertTrue(source is PhotoPickerGalleryEvidenceSource)
         assertTrue(source.isAvailable)
     }
 
