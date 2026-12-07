@@ -48,10 +48,12 @@ jobs:
 
       # testReleaseUnitTest corre además la guardia del manifiesto mergeado de release (US-08):
       # sin permisos de lectura de medios y sin el código del picker de la galería.
+      # :app:testDemoUnitTest cubre la variante demo: que provea la galería y que su manifiesto mergeado
+      # tampoco pida permisos de lectura de medios.
       # koverXmlReportDebug mide con las pruebas de testDebugUnitTest (unitarias y de pantalla con
       # Robolectric) y las exporta en formato JaCoCo, que es el que lee diff-cover.
       - name: Run unit tests (JVM) with coverage
-        run: ./gradlew testDebugUnitTest testReleaseUnitTest koverXmlReportDebug --console=plain
+        run: ./gradlew testDebugUnitTest testReleaseUnitTest :app:testDemoUnitTest koverXmlReportDebug --console=plain
 
       # Se publica en el resumen del job, aunque las pruebas hayan fallado.
       - name: Publish total coverage

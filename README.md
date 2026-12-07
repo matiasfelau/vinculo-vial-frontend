@@ -79,7 +79,7 @@ El picker vive en `src/gallery/java`, que compilan solo `debug` y `demo`. `Relea
 
 - **Firma:** la misma de `release`, que hoy es la de debug. Play rechaza un bundle firmado así: para subirlo hay que firmarlo con la clave de subida.
 - **Mismo `applicationId` y `versionCode` que `release`:** en Play y en el dispositivo una reemplaza a la otra. Un `versionCode` ya subido como `demo` no se puede reusar para `release`.
-- **CI:** no compila ni prueba `demo`; las dos tareas de arriba se corren a mano.
+- **CI:** corre `testDemoUnitTest`, pero no arma el bundle: `bundleDemo` (con R8) se corre a mano.
 
 ## Verificación de email y recuperación de contraseña (US-13)
 
@@ -188,7 +188,7 @@ esas ramas y en los tags `vX.Y.Z`. Tiene tres jobs:
 
 | Job | Qué hace | ¿Corta? |
 |---|---|---|
-| `build-test-package` | pruebas JVM de `debug` y `release` con cobertura (Kover), `diff-cover`, APK de debug y, en un tag, el de release | Sí |
+| `build-test-package` | pruebas JVM de `debug`, `release` y `demo` con cobertura (Kover), `diff-cover`, APK de debug y, en un tag, el de release | Sí |
 | `security` | Trivy `fs` sobre `app/gradle.lockfile` y Semgrep | Trivy sí; Semgrep no (informativo, pasa a gate en v0.14) |
 | `publish` | publica el release con los APK ya armados | Solo corre en un tag o un push a `main`, nunca en un PR |
 
@@ -257,8 +257,8 @@ unitarias en la JVM. Ninguno está en `debugRuntimeClasspath`, `releaseRuntimeCl
 ### Correr en local
 
 ```bash
-# Pruebas de las dos variantes y reporte de cobertura
-./gradlew testDebugUnitTest testReleaseUnitTest koverXmlReportDebug
+# Pruebas de las tres variantes y reporte de cobertura
+./gradlew testDebugUnitTest testReleaseUnitTest testDemoUnitTest koverXmlReportDebug
 
 # Gate sobre el código nuevo (con los cambios commiteados y origin/dev actualizado)
 pip install diff-cover==11.0.2
