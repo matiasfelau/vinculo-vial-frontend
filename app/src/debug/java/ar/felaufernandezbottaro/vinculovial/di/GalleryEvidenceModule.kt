@@ -1,6 +1,6 @@
 package ar.felaufernandezbottaro.vinculovial.di
 
-import ar.felaufernandezbottaro.vinculovial.presentation.evidence.DebugGalleryEvidenceSource
+import ar.felaufernandezbottaro.vinculovial.presentation.evidence.PhotoPickerGalleryEvidenceSource
 import ar.felaufernandezbottaro.vinculovial.presentation.evidence.GalleryEvidenceSource
 import dagger.Module
 import dagger.Provides
@@ -17,5 +17,5 @@ object GalleryEvidenceModule {
     @Provides
     @Singleton
     fun provideGalleryEvidenceSource(@IoDispatcher ioDispatcher: CoroutineDispatcher): GalleryEvidenceSource =
-        DebugGalleryEvidenceSource(ioDispatcher)
+        PhotoPickerGalleryEvidenceSource(ioDispatcher)
 }

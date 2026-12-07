@@ -14,10 +14,11 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Photo Picker del sistema (sin permisos de almacenamiento): sólo existe en el buildType `debug`.
+ * Photo Picker del sistema (sin permisos de almacenamiento). Vive en `src/gallery`, que sólo compilan
+ * los buildTypes `debug` y `demo`: en `release` este código no existe.
  * Lee la imagen elegida a memoria; nunca la copia a un archivo propio.
  */
-class DebugGalleryEvidenceSource(
+class PhotoPickerGalleryEvidenceSource(
     private val ioDispatcher: CoroutineDispatcher,
 ) : GalleryEvidenceSource {
 

@@ -55,9 +55,31 @@ Todo tipo de alerta que la app ofrece (`CRASHED` y `PARKED_ON_GARAGE`) pide exac
 
 No hay foto de daño ni de contexto: los roles `DETAIL` y `CONTEXT` no existen en la app.
 
-- **Captura guiada y chat con ViVIAna:** el plan de pasos sale de `EvidencePlan.stepsFor`, y ViVIAna explica siempre las mismas dos fotos. En el build de desarrollo, "Elegir de la galería" entra por el mismo camino y también llena un paso por vez.
+- **Captura guiada y chat con ViVIAna:** el plan de pasos sale de `EvidencePlan.stepsFor`, y ViVIAna explica siempre las mismas dos fotos. En el build de desarrollo y en la [variante demo](#variante-demo), "Elegir de la galería" entra por el mismo camino y también llena un paso por vez.
 - **Envío:** `POST /alerts` es un multipart con la parte `metadata` (JSON) y dos partes de foto cifradas para IA: `general` y `plate`, una de cada una. Si falta una o sobra otra, la app no llama a la red. El backend rechaza una parte `detail` o `context` como evidencia inválida; no hay compatibilidad con la app vieja.
 - **Buzón (Recibidos y Enviados):** el detalle de una alerta muestra las dos fotos redactadas, rotuladas "General" y "Patente".
+
+## Variante demo
+
+**No va a producción.** `demo` existe para la defensa de la tesis: permite adjuntar la evidencia de una alerta desde la galería, para mostrar el flujo completo sin tener que provocar la infracción frente a la cámara, y se puede distribuir por Play.
+
+Es `release` (minificada y firmada igual, no depurable, con la configuración de red de producción) con una sola diferencia: cada paso de la captura guiada ofrece además "Elegir de la galería", con el Photo Picker del sistema. La imagen elegida pasa por el mismo camino que una foto de cámara (reescalado, re-encode sin EXIF, cifrado y wipe) y no se agrega ningún permiso de lectura de medios.
+
+| Variante | Galería | Para qué |
+|---|---|---|
+| `debug` | Sí | Desarrollo |
+| `demo` | Sí | Defensa de la tesis |
+| `release` | No: el código del picker no se compila | Producción |
+
+El picker vive en `src/gallery/java`, que compilan solo `debug` y `demo`. `ReleaseNoGalleryTest` comprueba que no esté en `release` y `DemoGalleryTest` que esté en `demo`.
+
+```bash
+./gradlew :app:testDemoUnitTest :app:bundleDemo   # app/build/outputs/bundle/demo/app-demo.aab
+```
+
+- **Firma:** la misma de `release`, que hoy es la de debug. Play rechaza un bundle firmado así: para subirlo hay que firmarlo con la clave de subida.
+- **Mismo `applicationId` y `versionCode` que `release`:** en Play y en el dispositivo una reemplaza a la otra. Un `versionCode` ya subido como `demo` no se puede reusar para `release`.
+- **CI:** no compila ni prueba `demo`; las dos tareas de arriba se corren a mano.
 
 ## Verificación de email y recuperación de contraseña (US-13)
 
