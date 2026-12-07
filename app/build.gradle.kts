@@ -50,13 +50,13 @@ fun buildConfigString(value: String): String =
 
 android {
     namespace = "ar.felaufernandezbottaro.vinculovial"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ar.felaufernandezbottaro.vinculovial"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 8
+        targetSdk = 36
+        versionCode = 9
         versionName = "0.10.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -169,6 +169,12 @@ android {
             // Store: cuando exista un keystore real, reemplazar esta línea por un
             // signingConfigs.create("release") con las credenciales en GitHub Secrets.
             signingConfig = signingConfigs.getByName("debug")
+            // Play Console avisa si el bundle trae código nativo sin símbolos de depuración
+            // (las libs .so de las dependencias, p. ej. ML Kit y CameraX). SYMBOL_TABLE los
+            // agrega al .aab como BUNDLE-METADATA/com.android.tools.build.debugsymbols.
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
         }
     }
 
